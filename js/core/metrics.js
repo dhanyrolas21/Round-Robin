@@ -21,12 +21,12 @@ export function hitungMetrik(proses) {
   return { baris, rata: { tat: rata('tat'), wt: rata('wt'), rt: rata('rt') } };
 }
 
-/** Jumlah perpindahan CPU dari satu proses ke proses lain yang berbeda. */
+/**
+ * Jumlah context switch menurut rumus buku/PDF: CS = jumlah giliran CPU - 1.
+ * Untuk satu proses, ini sama dengan ceil(T / q) - 1.
+ * Blok "Idle" (CPU menganggur) tidak dihitung sebagai giliran.
+ */
 export function hitungContextSwitch(gantt) {
-  const jalan = gantt.filter((s) => s.pid !== 'Idle');
-  let jumlah = 0;
-  for (let i = 1; i < jalan.length; i++) {
-    if (jalan[i].pid !== jalan[i - 1].pid) jumlah++;
-  }
-  return jumlah;
+  const giliran = gantt.filter((s) => s.pid !== 'Idle').length;
+  return Math.max(0, giliran - 1);
 }

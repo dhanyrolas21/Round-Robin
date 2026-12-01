@@ -1,0 +1,139 @@
+/* ====== Animasi tombol & perpindahan halaman (dimuat paling akhir) ====== */
+
+/* ---------- Dasar semua tombol ---------- */
+button { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+
+.btn, .tab, .opsi, .t-chip-k, .t-mini {
+  --spot: rgba(31, 168, 85, .28); --mx: 50%; --my: 50%;
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1),
+              background .2s, color .2s, box-shadow .25s, border-color .2s,
+              background-position .6s ease;
+}
+.btn.utama, .tab.aktif, .t-mini { --spot: rgba(255, 255, 255, .45); }
+
+/* Cahaya sorot yang mengikuti kursor */
+.btn::before, .tab::before, .opsi::before, .t-chip-k::before, .t-mini::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle 90px at var(--mx) var(--my), var(--spot), transparent 70%);
+  transition: opacity .25s;
+}
+.btn:hover:not(:disabled)::before, .tab:hover::before, .opsi:hover:not(:disabled)::before,
+.t-chip-k:hover::before, .t-mini:hover::before { opacity: 1; }
+
+/* Hover: terangkat dengan bayangan hijau */
+.btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(22, 138, 72, .28); }
+.tab:hover { transform: translateY(-2px); }
+.t-chip-k:hover { transform: translateY(-2px) rotate(-1.5deg); }
+
+/* Ditekan: mengecil */
+.btn:active:not(:disabled), .tab:active, .t-chip-k:active, .t-mini:active { transform: scale(.92); box-shadow: none; }
+.opsi:active:not(:disabled) { transform: scale(.98); }
+
+/* ---------- Tombol utama: gradasi bergeser ---------- */
+.btn.utama {
+  background: linear-gradient(100deg, #168a48 0%, #22b863 50%, #168a48 100%) 0% 0% / 220% 100%;
+  color: #fff;
+}
+.btn.utama:hover:not(:disabled) {
+  background: linear-gradient(100deg, #168a48 0%, #22b863 50%, #168a48 100%) 100% 0% / 220% 100%;
+  box-shadow: 0 10px 24px rgba(22, 138, 72, .4);
+}
+
+/* Tombol yang mengajak diklik: berdenyut pelan */
+.tl-cta .btn, #btnKumpul:not(:disabled) { animation: napas 2.2s ease-in-out infinite; }
+@keyframes napas {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 138, 72, .45); }
+  50%      { box-shadow: 0 0 0 11px rgba(22, 138, 72, 0); }
+}
+
+/* ---------- Variasi per jenis tombol ---------- */
+/* Hapus: berputar */
+.btn.hapus:hover:not(:disabled) { transform: rotate(90deg) scale(1.12); background: #fde2e2; color: #b83a50; box-shadow: none; }
+.btn.hapus:active:not(:disabled) { transform: rotate(180deg) scale(.8); }
+
+/* Maju / Mundur: bergeser ke arah panah */
+#btnMaju:hover:not(:disabled) { transform: translateX(5px); }
+#btnMundur:hover:not(:disabled) { transform: translateX(-5px); }
+#btnMaju:active:not(:disabled) { transform: translateX(9px) scale(.94); }
+#btnMundur:active:not(:disabled) { transform: translateX(-9px) scale(.94); }
+
+/* Pilihan kuis */
+.opsi:hover:not(:disabled) { transform: translateX(7px); }
+.opsi.benar { animation: benarLompat .7s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes benarLompat {
+  0% { transform: scale(.96); } 40% { transform: translateY(-9px) scale(1.03); }
+  70% { transform: translateY(2px); } 100% { transform: none; }
+}
+.opsi.salah { animation: gojak .5s ease; }
+@keyframes gojak {
+  0%, 100% { transform: none; } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); } 80% { transform: translateX(4px); }
+}
+.opsi .tanda:not(:empty) { animation: tandaPop .6s .2s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+@keyframes tandaPop { from { transform: scale(0) rotate(-180deg); } to { transform: none; } }
+.opsi.dipilih { animation: pilihPop .35s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes pilihPop { 0% { transform: scale(.97); } 60% { transform: scale(1.025); } 100% { transform: none; } }
+
+.t-chip-k[aria-pressed="true"] { animation: pilihPop .35s cubic-bezier(.34, 1.56, .64, 1); }
+#skor:not([hidden]) { animation: skorPop .55s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes skorPop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+
+/* ---------- Riak & partikel (dibuat oleh js/ui/animasi.js) ---------- */
+.ripple {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: currentColor; opacity: .3; transform: scale(0);
+  animation: riak .65s ease-out forwards;
+}
+@keyframes riak { to { transform: scale(1); opacity: 0; } }
+
+.partikel {
+  position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
+  will-change: transform, opacity; line-height: 1;
+}
+
+/* ---------- Menu navbar ---------- */
+.peta { position: relative; }
+.tab { position: relative; z-index: 1; }
+
+/* Cadangan: tab aktif selalu hijau tua bertulisan putih */
+.tab.aktif, .tab.aktif:hover {
+  background: #168a48; color: #fff;
+  box-shadow: 0 4px 10px rgba(22, 138, 72, .3);
+}
+
+/* Kalau JS animasi berjalan, latar diserahkan ke pil yang meluncur */
+.tab-pill {
+  position: absolute; left: 0; top: 0; z-index: 0;
+  border-radius: 12px; background: #168a48;
+  box-shadow: 0 4px 12px rgba(22, 138, 72, .35);
+  transition: transform .55s cubic-bezier(.34, 1.4, .64, 1), width .55s cubic-bezier(.34, 1.4, .64, 1);
+  pointer-events: none;
+}
+.peta.ada-pil .tab.aktif,
+.peta.ada-pil .tab.aktif:hover { background: transparent; box-shadow: none; }
+
+.tab.aktif .node { animation: angkaPop .5s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes angkaPop {
+  0% { transform: scale(.5) rotate(-30deg); } 60% { transform: scale(1.25) rotate(10deg); } 100% { transform: none; }
+}
+.tab.sudah .node::after { animation: centangPop .5s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes centangPop { from { transform: scale(0) rotate(-90deg); } to { transform: none; } }
+
+/* ---------- Perpindahan halaman: geser sesuai arah ---------- */
+main { overflow-x: clip; }
+.panel.aktif.dari-kanan { animation: masukKanan .45s cubic-bezier(.22, 1, .36, 1); }
+.panel.aktif.dari-kiri  { animation: masukKiri .45s cubic-bezier(.22, 1, .36, 1); }
+@keyframes masukKanan { from { opacity: 0; transform: translateX(46px); } to { opacity: 1; transform: none; } }
+@keyframes masukKiri  { from { opacity: 0; transform: translateX(-46px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Perbaikan: kolom samping Teori tidak lagi terpotong ---------- */
+.tl-side { position: static !important; max-height: none !important; overflow: visible !important; }
+
+/* ---------- Hormati pengguna yang mematikan animasi ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ripple, .partikel, .tab-pill, .tab.aktif .node, .tab.sudah .node::after,
+  .panel.aktif.dari-kanan, .panel.aktif.dari-kiri, .opsi, .opsi .tanda, #skor:not([hidden]),
+  .tl-cta .btn, #btnKumpul {
+    animation: none !important; transition: none !important;
+  }
+}

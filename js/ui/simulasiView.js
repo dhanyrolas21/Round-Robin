@@ -204,20 +204,27 @@ export function initSimulasi(root) {
     $('#hasil').hidden = false;
     setK(state.gantt.length);
 
-    // Beri tahu sidebar: Level 2 (Simulasi) selesai
+    // Beri tahu navbar: Level 2 (Simulasi) selesai
     document.dispatchEvent(new CustomEvent('level-selesai', { detail: 'simulasi' }));
   }
 
   // ---------- Render hasil ----------
   function renderRingkasan(metrik, gantt) {
+    const giliran = gantt.filter((s) => s.pid !== 'Idle').length;
+    const cs = hitungContextSwitch(gantt);
     const kartu = [
       [format(metrik.rata.tat), 'Rata-rata TAT'],
       [format(metrik.rata.wt), 'Rata-rata WT'],
       [format(metrik.rata.rt), 'Rata-rata RT'],
       [gantt[gantt.length - 1].end, 'Total waktu'],
-      [hitungContextSwitch(gantt), 'Context switch'],
+      [cs, 'Context switch'],
     ];
-    $('#ringkasan').innerHTML = kartu.map(([nilai, label]) => `<div class="stat"><b>${nilai}</b><span>${label}</span></div>`).join('');
+    $('#ringkasan').innerHTML =
+      kartu.map(([nilai, label]) => `<div class="stat"><b>${nilai}</b><span>${label}</span></div>`).join('') +
+      `<p class="catatan-cs" style="grid-column:1/-1;margin:6px 0 0;color:var(--muted);font-size:.9rem">
+         Context switch = jumlah giliran CPU − 1 = ${giliran} − 1 = <b>${cs}</b>
+         (setiap quantum yang habis lalu CPU diberikan lagi dihitung satu kali).
+       </p>`;
   }
 
   function renderLangkah(gantt) {
