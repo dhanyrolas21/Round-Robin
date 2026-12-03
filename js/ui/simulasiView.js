@@ -1,5 +1,6 @@
 import { CONTOH } from '../data/contoh.js';
 import { roundRobin } from '../core/roundRobin.js';
+import { hitungFCFS } from '../core/fcfs.js';
 import { hitungMetrik, hitungContextSwitch } from '../core/metrics.js';
 import { validasiInput } from '../core/validator.js';
 import { renderGantt, tampilkanSampai } from './ganttChart.js';
@@ -75,6 +76,13 @@ const TEMPLATE = `
     <div class="card kuning">
       <h3>🏁 Ringkasan</h3>
       <div class="stat-grid" id="ringkasan"></div>
+    </div>
+
+    <div class="card peach">
+      <h3>⚖️ Perbandingan dengan FCFS</h3>
+      <div class="tabel-wrap"><table id="tabelBanding"></table></div>
+      <p id="gambarFcfs" style="margin:10px 0 0"></p>
+      <div class="callout" id="kesimpulanBanding"></div>
     </div>
 
     <div class="card pink">
@@ -199,6 +207,7 @@ export function initSimulasi(root) {
 
     renderGantt($('#gantt'), state.gantt, state.warna);
     renderRingkasan(metrik, hasil.gantt);
+    renderBanding(proses, quantum, metrik, hasil.gantt);
     renderLangkah(hasil.gantt);
     renderHasil(metrik);
     $('#hasil').hidden = false;
@@ -225,6 +234,39 @@ export function initSimulasi(root) {
          Context switch = jumlah giliran CPU − 1 = ${giliran} − 1 = <b>${cs}</b>
          (setiap quantum yang habis lalu CPU diberikan lagi dihitung satu kali).
        </p>`;
+  }
+
+  // Perbandingan Round Robin vs FCFS pada data yang sama
+  function renderBanding(proses, quantum, metrikRR, ganttRR) {
+    const f = hitungFCFS(proses);
+    const baris = (nama, m, cs) => `
+      <tr>
+        <td><b>${nama}</b></td>
+        <td>${format(m.rata.wt)}</td><td>${format(m.rata.rt)}</td>
+        <td>${format(m.rata.tat)}</td><td>${cs}</td>
+      </tr>`;
+
+    $('#tabelBanding').innerHTML =
+      '<tr><th>Algoritma</th><th>Rata-rata WT</th><th>Rata-rata RT</th><th>Rata-rata TAT</th><th>Context switch</th></tr>' +
+      baris(`Round Robin (q = ${quantum})`, metrikRR, hitungContextSwitch(ganttRR)) +
+      baris('FCFS', f.metrik, f.cs);
+
+    $('#gambarFcfs').innerHTML = '<b>Gantt FCFS:</b> ' +
+      f.gantt.map((s) => `${escapeHtml(s.pid)} ${s.start}–${s.end}`).join(' | ');
+
+    const a = f.metrik.rata.wt;   // WT FCFS
+    const b = metrikRR.rata.wt;   // WT Round Robin
+    let teks;
+    if (a > b) {
+      const persen = ((a - b) / a) * 100;
+      teks = `Round Robin menurunkan rata-rata WT dari <b>${format(a)}</b> menjadi <b>${format(b)}</b> ` +
+             `(sekitar ${persen.toFixed(1)}% lebih kecil). Proses pendek tidak harus menunggu proses panjang selesai.`;
+    } else if (a === b) {
+      teks = `Rata-rata WT sama (<b>${format(a)}</b>). Pada data ini quantum cukup besar atau tidak ada proses yang terpotong, jadi hasilnya identik dengan FCFS.`;
+    } else {
+      teks = `Pada data ini FCFS justru lebih kecil: rata-rata WT <b>${format(a)}</b> dibanding Round Robin <b>${format(b)}</b>. Hal ini bisa terjadi bila burst proses seragam atau berurutan dari yang pendek.`;
+    }
+    $('#kesimpulanBanding').innerHTML = teks;
   }
 
   function renderLangkah(gantt) {
